@@ -1,3 +1,3 @@
-module github.com/marcuspeh/live_algo/go_utils/indicators
+module github.com/marcuspeh/indicators-go
 
 go 1.23.2
