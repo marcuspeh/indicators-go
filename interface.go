@@ -1,4 +1,4 @@
-package indicators
+package indicator
 
 // Indicator defines the interface for a technical analysis indicator.
 type Indicator interface {
