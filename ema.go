@@ -19,7 +19,10 @@ func NewEMA(period int) *EMA {
 }
 
 func (e *EMA) Update(bar *Bar) float64 {
-	val := bar.Close
+	return e.updateValue(bar.Close)
+}
+
+func (e *EMA) updateValue(val float64) float64 {
 	if !e.isReady {
 		e.count++
 		if e.count == 1 {

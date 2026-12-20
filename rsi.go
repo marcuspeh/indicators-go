@@ -52,7 +52,9 @@ func (r *RSI) Update(bar *Bar) float64 {
 	}
 
 	if r.isReady {
-		if r.avgLoss == 0 {
+		if r.avgGain == 0 && r.avgLoss == 0 {
+			r.lastValue = 0
+		} else if r.avgLoss == 0 {
 			r.lastValue = 100
 		} else {
 			rs := r.avgGain / r.avgLoss

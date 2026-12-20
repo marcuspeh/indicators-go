@@ -4,6 +4,7 @@ type MACD struct {
 	fastEMA   *EMA
 	slowEMA   *EMA
 	signalEMA *EMA
+	fastSeed  *SMA
 	macd      float64
 	signal    float64
 	hist      float64
@@ -21,20 +22,30 @@ func NewMACD(fastPeriod, slowPeriod, signalPeriod int) *MACD {
 		fastEMA:   NewEMA(fastPeriod),
 		slowEMA:   NewEMA(slowPeriod),
 		signalEMA: NewEMA(signalPeriod),
+		fastSeed:  NewSMA(fastPeriod),
 	}
 }
 
 func (m *MACD) Update(bar *Bar) float64 {
-	fast := m.fastEMA.Update(bar)
 	slow := m.slowEMA.Update(bar)
-
-	m.macd = fast - slow
-	if m.slowEMA.IsReady() {
-		m.signal = m.signalEMA.Update(&Bar{Close: m.macd})
-		if m.signalEMA.count >= m.signalEMA.period {
-			m.hist = m.macd - m.signal
-			m.isReady = true
+	if !m.fastEMA.IsReady() {
+		m.fastSeed.Update(bar)
+		if !m.slowEMA.IsReady() {
+			m.macd = 0
+			return 0
 		}
+		// Seed the fast EMA over the same window the slow EMA finishes on.
+		m.fastEMA.value = m.fastSeed.Value()
+		m.fastEMA.isReady = true
+		m.macd = m.fastEMA.value - slow
+	} else {
+		m.macd = m.fastEMA.updateValue(bar.Close) - slow
+	}
+
+	m.signal = m.signalEMA.updateValue(m.macd)
+	if m.signalEMA.IsReady() {
+		m.hist = m.macd - m.signal
+		m.isReady = true
 	}
 	return m.macd
 }
