@@ -13,6 +13,9 @@ type MinMax struct {
 }
 
 func NewMinMax(period int) *MinMax {
+	if period <= 0 {
+		panic("indicator: MinMax period must be positive")
+	}
 	return &MinMax{
 		period: period,
 		buffer: ring.New(period),

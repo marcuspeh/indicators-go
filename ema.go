@@ -9,6 +9,9 @@ type EMA struct {
 }
 
 func NewEMA(period int) *EMA {
+	if period <= 0 {
+		panic("indicator: EMA period must be positive")
+	}
 	return &EMA{
 		period: period,
 		alpha:  2.0 / (float64(period) + 1.0),

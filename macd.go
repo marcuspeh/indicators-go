@@ -11,6 +11,12 @@ type MACD struct {
 }
 
 func NewMACD(fastPeriod, slowPeriod, signalPeriod int) *MACD {
+	if fastPeriod <= 0 || slowPeriod <= 0 || signalPeriod <= 0 {
+		panic("indicator: MACD periods must be positive")
+	}
+	if fastPeriod >= slowPeriod {
+		panic("indicator: MACD fastPeriod must be less than slowPeriod")
+	}
 	return &MACD{
 		fastEMA:   NewEMA(fastPeriod),
 		slowEMA:   NewEMA(slowPeriod),

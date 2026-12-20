@@ -14,6 +14,9 @@ type BollingerBands struct {
 }
 
 func NewBollingerBands(period int, stdDev float64) *BollingerBands {
+	if period <= 0 {
+		panic("indicator: BollingerBands period must be positive")
+	}
 	return &BollingerBands{
 		period: period,
 		sma:    NewSMA(period),

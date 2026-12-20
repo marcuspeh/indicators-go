@@ -12,6 +12,9 @@ type ROC struct {
 }
 
 func NewROC(period int) *ROC {
+	if period <= 0 {
+		panic("indicator: ROC period must be positive")
+	}
 	return &ROC{
 		period: period,
 		buffer: ring.New(period),
@@ -24,13 +27,14 @@ func (r *ROC) Update(bar *Bar) float64 {
 		prevVal := r.buffer.Value.(float64)
 		if prevVal != 0 {
 			r.value = ((val - prevVal) / prevVal) * 100
+		} else {
+			r.value = 0
 		}
-	} else {
-		r.count++
 	}
 
 	r.buffer.Value = val
 	r.buffer = r.buffer.Next()
+	r.count++
 	return r.value
 }
 
@@ -39,5 +43,5 @@ func (r *ROC) Value() float64 {
 }
 
 func (r *ROC) IsReady() bool {
-	return r.count >= r.period
+	return r.count > r.period
 }

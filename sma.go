@@ -13,6 +13,9 @@ type SMA struct {
 }
 
 func NewSMA(period int) *SMA {
+	if period <= 0 {
+		panic("indicator: SMA period must be positive")
+	}
 	return &SMA{
 		period: period,
 		buffer: ring.New(period),

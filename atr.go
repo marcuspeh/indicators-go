@@ -15,6 +15,9 @@ type ATR struct {
 }
 
 func NewATR(period int) *ATR {
+	if period <= 0 {
+		panic("indicator: ATR period must be positive")
+	}
 	return &ATR{
 		period: period,
 		ema:    NewEMA(period),

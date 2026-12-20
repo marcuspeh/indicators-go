@@ -12,6 +12,9 @@ type RSI struct {
 }
 
 func NewRSI(period int) *RSI {
+	if period <= 0 {
+		panic("indicator: RSI period must be positive")
+	}
 	return &RSI{
 		period: period,
 	}
