@@ -7,12 +7,12 @@ A lightweight, streaming-friendly Go library of technical analysis indicators fo
 - Pure Go, zero external dependencies
 - Streaming `Update(bar)` API — feed one bar at a time
 - Uniform `Indicator` interface (`Update`, `Value`, `IsReady`)
-- Validated against [TA-Lib](https://github.com/mraledman/talib) reference outputs
+- Validated against [TA-Lib](https://github.com/TA-Lib/ta-lib-python) reference outputs
 
 ## Installation
 
 ```bash
-go get github.com/marcuspeh/live_algo/go_utils/indicators
+go get github.com/marcuspeh/indicators-go
 ```
 
 Requires Go 1.23.2 or later.
@@ -25,11 +25,11 @@ package main
 import (
     "fmt"
     "time"
-    "github.com/marcuspeh/live_algo/go_utils/indicators"
+    "github.com/marcuspeh/indicators-go"
 )
 
 func main() {
-    bar := &indicators.Bar{
+    bar := &indicator.Bar{
         Symbol:    "AAPL",
         Timestamp: time.Now(),
         Open:      100,
@@ -39,7 +39,7 @@ func main() {
         Volume:    1000,
     }
 
-    sma := indicators.NewSMA(14)
+    sma := indicator.NewSMA(14)
     fmt.Println("SMA value:", sma.Update(bar))
     fmt.Println("SMA ready:", sma.IsReady())
 }
@@ -73,35 +73,37 @@ type Indicator interface {
 
 `Update` ingests the next bar and returns the latest computed value. `IsReady` returns `true` once the indicator has accumulated enough data to produce a meaningful output.
 
+The `Indicator` interface covers single-value indicators: `SMA`, `EMA`, `RSI`, `MACD`, `ATR`, `OBV`, and `ROC`. `BollingerBands` and `MinMax` return multiple values from `Update` and do not implement `Indicator`.
+
 ## Indicators
 
-| Indicator      | Constructor                                                | Notes                                    |
-| -------------- | ---------------------------------------------------------- | ---------------------------------------- |
-| SMA            | `NewSMA(period int) *SMA`                                  | Simple Moving Average                    |
-| EMA            | `NewEMA(period int) *EMA`                                  | Exponential Moving Average               |
-| RSI            | `NewRSI(period int) *RSI`                                  | Relative Strength Index (Wilder's)       |
-| MACD           | `NewMACD(fast, slow, signal int) *MACD`                    | Also exposes `Signal()` and `Histogram()`|
-| Bollinger Bands| `NewBollingerBands(period int, stdDev float64) *BollingerBands` | Exposes `Upper()`, `Middle()`, `Lower()` |
-| ATR            | `NewATR(period int) *ATR`                                  | Average True Range                       |
-| OBV            | `NewOBV() *OBV`                                            | On-Balance Volume                        |
-| ROC            | `NewROC(period int) *ROC`                                  | Rate of Change (%)                       |
-| MinMax         | `NewMinMax(period int) *MinMax`                            | Rolling min/max via `Min()` and `Max()`  |
+| Indicator       | Constructor                                                     | Update signature                                  | Notes                                                             |
+| --------------- | --------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------- |
+| SMA             | `NewSMA(period int) *SMA`                                       | `Update(bar *Bar) float64`                        | Simple Moving Average                                             |
+| EMA             | `NewEMA(period int) *EMA`                                       | `Update(bar *Bar) float64`                        | Exponential Moving Average                                        |
+| RSI             | `NewRSI(period int) *RSI`                                       | `Update(bar *Bar) float64`                        | Relative Strength Index (Wilder's)                                |
+| MACD            | `NewMACD(fast, slow, signal int) *MACD`                         | `Update(bar *Bar) float64`                        | Also exposes `Signal()` and `Histogram()`                         |
+| Bollinger Bands | `NewBollingerBands(period int, stdDev float64) *BollingerBands` | `Update(bar *Bar) (upper, middle, lower float64)` | Not an `Indicator`; also exposes `Upper()`, `Middle()`, `Lower()` |
+| ATR             | `NewATR(period int) *ATR`                                       | `Update(bar *Bar) float64`                        | Average True Range                                                |
+| OBV             | `NewOBV() *OBV`                                                 | `Update(bar *Bar) float64`                        | On-Balance Volume                                                 |
+| ROC             | `NewROC(period int) *ROC`                                       | `Update(bar *Bar) float64`                        | Rate of Change (%)                                                |
+| MinMax          | `NewMinMax(period int) *MinMax`                                 | `Update(bar *Bar) (min, max float64)`             | Not an `Indicator`; also exposes `Min()`, `Max()`                 |
 
 ### Examples
 
 ```go
 // MACD
-macd := indicators.NewMACD(12, 26, 9)
+macd := indicator.NewMACD(12, 26, 9)
 macd.Update(bar)
 fmt.Println(macd.Value(), macd.Signal(), macd.Histogram())
 
 // Bollinger Bands
-bb := indicators.NewBollingerBands(20, 2.0)
-bb.Update(bar)
-fmt.Println(bb.Upper(), bb.Middle(), bb.Lower())
+bb := indicator.NewBollingerBands(20, 2.0)
+upper, middle, lower := bb.Update(bar)
+fmt.Println(upper, middle, lower)
 
 // ATR
-atr := indicators.NewATR(14)
+atr := indicator.NewATR(14)
 atr.Update(bar)
 fmt.Println(atr.Value())
 ```
@@ -119,4 +121,4 @@ The tests invoke `talib_reference.py` as a subprocess to compute the expected va
 
 ## License
 
-MIT (or your preferred license — adjust as needed).
+MIT — see [LICENSE](LICENSE).

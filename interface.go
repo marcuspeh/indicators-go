@@ -10,3 +10,13 @@ type Indicator interface {
 	// IsReady checks if the indicator has enough historical data to produce a valid value.
 	IsReady() bool
 }
+
+var (
+	_ Indicator = (*SMA)(nil)
+	_ Indicator = (*EMA)(nil)
+	_ Indicator = (*RSI)(nil)
+	_ Indicator = (*MACD)(nil)
+	_ Indicator = (*ATR)(nil)
+	_ Indicator = (*OBV)(nil)
+	_ Indicator = (*ROC)(nil)
+)

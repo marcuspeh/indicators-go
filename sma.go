@@ -1,14 +1,15 @@
 package indicator
 
 import (
-	"container/ring"
+	"math"
 )
 
 type SMA struct {
 	period int
 	sum    float64
 	count  int
-	buffer *ring.Ring
+	values []float64
+	idx    int
 	value  float64
 }
 
@@ -18,21 +19,29 @@ func NewSMA(period int) *SMA {
 	}
 	return &SMA{
 		period: period,
-		buffer: ring.New(period),
+		values: make([]float64, period),
 	}
 }
 
 func (s *SMA) Update(bar *Bar) float64 {
 	val := bar.Close
 	if s.count >= s.period {
-		s.sum -= s.buffer.Value.(float64)
+		s.sum -= s.values[s.idx]
 	} else {
 		s.count++
 	}
 
+	s.values[s.idx] = val
 	s.sum += val
-	s.buffer.Value = val
-	s.buffer = s.buffer.Next()
+	s.idx++
+	if s.idx == s.period {
+		s.idx = 0
+		// Recompute the window sum to bound floating-point drift.
+		s.sum = 0
+		for _, v := range s.values {
+			s.sum += v
+		}
+	}
 
 	if s.count == s.period {
 		s.value = s.sum / float64(s.period)
@@ -40,6 +49,16 @@ func (s *SMA) Update(bar *Bar) float64 {
 		s.value = 0
 	}
 	return s.value
+}
+
+// stdDev returns the population standard deviation of the current window.
+func (s *SMA) stdDev() float64 {
+	sumSq := 0.0
+	for _, v := range s.values {
+		d := v - s.value
+		sumSq += d * d
+	}
+	return math.Sqrt(sumSq / float64(s.period))
 }
 
 func (s *SMA) Value() float64 {

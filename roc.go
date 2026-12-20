@@ -1,13 +1,10 @@
 package indicator
 
-import (
-	"container/ring"
-)
-
 type ROC struct {
 	period int
 	count  int
-	buffer *ring.Ring
+	values []float64
+	idx    int
 	value  float64
 }
 
@@ -17,14 +14,14 @@ func NewROC(period int) *ROC {
 	}
 	return &ROC{
 		period: period,
-		buffer: ring.New(period),
+		values: make([]float64, period),
 	}
 }
 
 func (r *ROC) Update(bar *Bar) float64 {
 	val := bar.Close
 	if r.count >= r.period {
-		prevVal := r.buffer.Value.(float64)
+		prevVal := r.values[r.idx]
 		if prevVal != 0 {
 			r.value = ((val - prevVal) / prevVal) * 100
 		} else {
@@ -32,8 +29,11 @@ func (r *ROC) Update(bar *Bar) float64 {
 		}
 	}
 
-	r.buffer.Value = val
-	r.buffer = r.buffer.Next()
+	r.values[r.idx] = val
+	r.idx++
+	if r.idx == r.period {
+		r.idx = 0
+	}
 	r.count++
 	return r.value
 }

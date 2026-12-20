@@ -1,13 +1,10 @@
 package indicator
 
-import (
-	"container/ring"
-)
-
 type MinMax struct {
 	period int
 	count  int
-	buffer *ring.Ring
+	values []float64
+	idx    int
 	min    float64
 	max    float64
 }
@@ -18,35 +15,34 @@ func NewMinMax(period int) *MinMax {
 	}
 	return &MinMax{
 		period: period,
-		buffer: ring.New(period),
+		values: make([]float64, period),
 	}
 }
 
 func (m *MinMax) Update(bar *Bar) (float64, float64) {
-	val := bar.Close
-	m.buffer.Value = val
-	m.buffer = m.buffer.Next()
+	m.values[m.idx] = bar.Close
+	m.idx++
+	if m.idx == m.period {
+		m.idx = 0
+	}
 
 	if m.count < m.period {
 		m.count++
 	}
 
 	if m.count == m.period {
-		min := val
-		max := val
-		m.buffer.Do(func(p interface{}) {
-			if p != nil {
-				v := p.(float64)
-				if v < min {
-					min = v
-				}
-				if v > max {
-					max = v
-				}
+		minVal := m.values[0]
+		maxVal := m.values[0]
+		for _, v := range m.values[1:] {
+			if v < minVal {
+				minVal = v
 			}
-		})
-		m.min = min
-		m.max = max
+			if v > maxVal {
+				maxVal = v
+			}
+		}
+		m.min = minVal
+		m.max = maxVal
 	}
 	return m.min, m.max
 }
@@ -61,11 +57,6 @@ func (m *MinMax) Max() float64 {
 
 func (m *MinMax) IsReady() bool {
 	return m.count >= m.period
-}
-
-func (m *MinMax) UpdateIndicator(bar *Bar) float64 {
-	min, _ := m.Update(bar)
-	return min
 }
 
 func (m *MinMax) Value() float64 {

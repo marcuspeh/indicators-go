@@ -7,7 +7,6 @@ import (
 type ATR struct {
 	period    int
 	prevClose float64
-	ema       *EMA
 	isInit    bool
 	isReady   bool
 	count     int
@@ -20,7 +19,6 @@ func NewATR(period int) *ATR {
 	}
 	return &ATR{
 		period: period,
-		ema:    NewEMA(period),
 	}
 }
 
