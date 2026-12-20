@@ -27,11 +27,14 @@ func (e *EMA) updateValue(val float64) float64 {
 		e.count++
 		if e.count == 1 {
 			e.value = val
-		} else if e.count < e.period {
+		} else {
 			e.value = (e.value*float64(e.count-1) + val) / float64(e.count)
-		} else if e.count == e.period {
-			e.value = (e.value*float64(e.count-1) + val) / float64(e.count)
+		}
+		if e.count >= e.period {
 			e.isReady = true
+		}
+		if !e.isReady {
+			return 0
 		}
 	} else {
 		e.value = (val * e.alpha) + (e.value * (1.0 - e.alpha))
@@ -40,6 +43,9 @@ func (e *EMA) updateValue(val float64) float64 {
 }
 
 func (e *EMA) Value() float64 {
+	if !e.isReady {
+		return 0
+	}
 	return e.value
 }
 

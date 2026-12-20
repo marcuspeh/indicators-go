@@ -47,10 +47,16 @@ func (m *MACD) Update(bar *Bar) float64 {
 		m.hist = m.macd - m.signal
 		m.isReady = true
 	}
+	if !m.isReady {
+		return 0
+	}
 	return m.macd
 }
 
 func (m *MACD) Value() float64 {
+	if !m.isReady {
+		return 0
+	}
 	return m.macd
 }
 

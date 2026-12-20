@@ -45,10 +45,16 @@ func (a *ATR) Update(bar *Bar) float64 {
 		a.lastValue = (tr * alpha) + (a.lastValue * (1.0 - alpha))
 	}
 
+	if !a.isReady {
+		return 0
+	}
 	return a.lastValue
 }
 
 func (a *ATR) Value() float64 {
+	if !a.isReady {
+		return 0
+	}
 	return a.lastValue
 }
 

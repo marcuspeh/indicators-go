@@ -18,9 +18,10 @@ func TestMACDSeedingAndWarmup(t *testing.T) {
 			}
 		case 2:
 			// Fast EMA seeded as SMA(close[1], close[2]) = 2.5,
-			// slow EMA seeded as SMA(close[0..2]) = 2.0.
-			if math.Abs(val-0.5) > 1e-9 || m.IsReady() {
-				t.Fatalf("bar 2: got %f ready=%v, want 0.5 ready=false", val, m.IsReady())
+			// slow EMA seeded as SMA(close[0..2]) = 2.0, but MACD is not
+			// ready until the signal EMA is ready, so it returns 0.
+			if val != 0 || m.IsReady() {
+				t.Fatalf("bar 2: got %f ready=%v, want 0 ready=false", val, m.IsReady())
 			}
 		case 3:
 			if !m.IsReady() {
