@@ -34,7 +34,9 @@ func (r *ROC) Update(bar *Bar) float64 {
 	if r.idx == r.period {
 		r.idx = 0
 	}
-	r.count++
+	if r.count <= r.period {
+		r.count++
+	}
 	return r.value
 }
 
